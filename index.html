@@ -1,0 +1,201 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Xeque-Mate RPG</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#120f1a;color:#eee;font-family:system-ui,Arial,sans-serif;overflow:hidden;touch-action:manipulation}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:560px;margin:0 auto;padding:max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom))}
+#top{display:flex;gap:6px;align-items:center;font-size:13px;flex-wrap:wrap}
+.pill{background:#241d33;border:1px solid #3b3150;border-radius:10px;padding:3px 8px;white-space:nowrap}
+.bar{flex:1;min-width:90px;height:16px;background:#2a2238;border-radius:8px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:linear-gradient(#e0475b,#a3203a)}.bar.xp i{background:linear-gradient(#6aa8ff,#3566c9)}
+.bar span{position:absolute;inset:0;text-align:center;font-size:11px;line-height:16px}
+#board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:min(100%,50dvh);aspect-ratio:1;margin:6px auto;border:3px solid #4a3a66;border-radius:6px;overflow:hidden;position:relative}
+.t{min-width:0;min-height:0;overflow:visible;position:relative;display:flex;align-items:center;justify-content:center;font-size:min(8vw,4.6dvh)}
+.t.l{background:#e6d3b0}.t.d{background:#a57c52}
+.t.sel{box-shadow:inset 0 0 0 3px #ffd54a}.t.mv::after{content:"";width:28%;height:28%;border-radius:50%;background:rgba(40,160,80,.75);position:absolute}
+.t.cp{box-shadow:inset 0 0 0 3px #e53935;background-blend-mode:multiply}.t.sh{box-shadow:inset 0 0 0 3px #ff9800}
+.t.hl{box-shadow:inset 0 0 0 3px #3fd16f}
+.u{position:relative;aspect-ratio:1;height:86%;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:min(7.4vw,4.2dvh);line-height:1;text-shadow:0 0 2px #000}
+.u.a{background:radial-gradient(#5a8fe8,#2a4fa0);color:#fff}.u.e{background:radial-gradient(#d4525a,#7a1823);color:#ffe}.u.h{background:radial-gradient(#ffd54a,#b8860b);color:#2b1d00;text-shadow:none}
+.u.done{filter:grayscale(.7) brightness(.8)}
+.hp{position:absolute;left:8%;right:8%;bottom:-3px;height:4px;background:#000a;border-radius:2px}.hp i{display:block;height:100%;background:#4cd964;border-radius:2px}
+.w{position:absolute;right:-2px;top:-4px;font-size:min(3.4vw,2dvh)}
+.pop{position:absolute;pointer-events:none;font-weight:bold;font-size:min(5vw,3dvh);color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;animation:up .8s forwards;z-index:5}
+@keyframes up{from{transform:translateY(0);opacity:1}to{transform:translateY(-30px);opacity:0}}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}.shk{animation:shk .25s}
+#info{min-height:54px;background:#1c1628;border:1px solid #3b3150;border-radius:10px;padding:6px 8px;font-size:13px;line-height:1.3}
+#hand{display:flex;gap:6px;overflow-x:auto;padding:10px 4px 6px;flex:1;min-height:104px;align-items:flex-start}
+.card{flex:0 0 78px;height:124px;max-height:100%;border-radius:10px;background:linear-gradient(#2e2547,#1c1630);border:2px solid #5b4b86;padding:4px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
+.card.sel{border-color:#ffd54a;transform:translateY(-6px)}.card.no{opacity:.45}
+.card .c{position:absolute;top:-6px;left:-6px;width:22px;height:22px;border-radius:50%;background:#2b6fe0;border:2px solid #fff;font-size:12px;line-height:18px;font-weight:bold}
+.card .ic{font-size:26px;margin-top:6px}.card b{font-size:12px}.card small{font-size:9.5px;color:#cbbfe8;line-height:1.15;margin-top:2px}
+.card.sum{border-color:#4f8fe0}.card.wpn{border-color:#e0a030}.card.spl{border-color:#b05fe0}
+#btns{display:flex;gap:6px}
+button{font:inherit;color:#fff;background:#3a2d5c;border:1px solid #6b58a0;border-radius:10px;padding:10px 12px;font-weight:bold}button:active{background:#5a4690}
+button.pri{background:#1f7a3d;border-color:#3fd16f;flex:1}button.red{background:#8a2430}
+#modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:20;padding:12px}
+#mbox{background:#1c1628;border:2px solid #6b58a0;border-radius:14px;padding:14px;width:min(100%,460px);max-height:92dvh;overflow:auto;text-align:center}
+#mbox h2{margin:0 0 8px}.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.opt{background:#2a2142;border:2px solid #5b4b86;border-radius:10px;padding:8px;width:30%;min-width:88px;font-size:12px}
+.opt:active{border-color:#ffd54a}
+.big{font-size:44px}
+</style></head><body><div id="app">
+<div id="top"></div><div id="board"></div><div id="info"></div><div id="hand"></div>
+<div id="btns"><button id="bmenu">☰</button><button id="bcamp" class="red" style="display:none">⛺</button><button id="bend" class="pri">Fim do turno ▶</button></div>
+</div><div id="modal"><div id="mbox"></div></div>
+<script>
+const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[ri(0,a.length-1)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const GL={P:'♟',N:'♞',B:'♝',R:'♜',Q:'♛',K:'♚'},NM={P:'Peão',N:'Cavalo',B:'Bispo',R:'Torre',Q:'Rainha',K:'Rei'};
+const ST={P:{hp:3,atk:1,v:1},N:{hp:4,atk:2,v:2},B:{hp:4,atk:2,v:2},R:{hp:6,atk:3,v:3},Q:{hp:8,atk:4,v:5},K:{hp:30,atk:2,v:10}};
+const CARDS={
+ peao:{n:'Peão',c:1,t:'sum',u:'P',k:'sum',d:'Invoca um Peão'},cavalo:{n:'Cavalo',c:2,t:'sum',u:'N',k:'sum',d:'Invoca um Cavalo (pula)'},
+ bispo:{n:'Bispo',c:2,t:'sum',u:'B',k:'sum',d:'Invoca um Bispo'},torre:{n:'Torre',c:3,t:'sum',u:'R',k:'sum',d:'Invoca uma Torre'},rainha:{n:'Rainha',c:5,t:'sum',u:'Q',k:'sum',d:'Invoca uma Rainha'},
+ pistola:{n:'Pistola',ic:'🔫',c:1,t:'wpn',k:'wpn',w:{ic:'🔫',n:'Pistola',rng:4,dmg:2,ammo:4},d:'Alcance 4 · dano 2 · 4 balas'},
+ arco:{n:'Arco',ic:'🏹',c:1,t:'wpn',k:'wpn',w:{ic:'🏹',n:'Arco',rng:5,dmg:2,ammo:5},d:'Alcance 5 · dano 2 · 5 flechas'},
+ escopeta:{n:'Escopeta',ic:'💥',c:2,t:'wpn',k:'wpn',w:{ic:'💥',n:'Escopeta',rng:2,dmg:5,ammo:3},d:'Alcance 2 · dano 5 · 3 tiros'},
+ rifle:{n:'Rifle',ic:'🎯',c:2,t:'wpn',k:'wpn',w:{ic:'🎯',n:'Rifle',rng:7,dmg:3,ammo:4},d:'Alcance 7 · dano 3 · 4 tiros'},
+ espada:{n:'Espada',ic:'🗡️',c:1,t:'buff',k:'wpn',atk:2,d:'+2 de ataque corpo a corpo'},escudo:{n:'Escudo',ic:'🛡️',c:1,t:'buff',k:'wpn',hp:4,d:'+4 de vida (e máx.)'},
+ recarga:{n:'Munição',ic:'📦',c:1,t:'reload',k:'wpn',d:'Recarrega a arma de uma peça'},
+ cura:{n:'Cura',ic:'💚',c:1,t:'heal',k:'spl',v:6,d:'Cura 6 de vida'},raio:{n:'Raio',ic:'⚡',c:2,t:'bolt',k:'spl',v:4,d:'4 de dano em qualquer inimigo'},
+ granada:{n:'Granada',ic:'💣',c:2,t:'aoe',k:'spl',v:3,d:'3 de dano em área 3x3 (só inimigos)'},teleporte:{n:'Teleporte',ic:'🌀',c:1,t:'tp',k:'spl',d:'Move uma peça para qualquer casa vazia'},
+ frenesi:{n:'Frenesi',ic:'🔥',c:0,t:'energy',k:'spl',d:'+2 de energia'}};
+const ICON=id=>CARDS[id].ic||GL[CARDS[id].u];
+const REWARD_POOL=['peao','cavalo','cavalo','bispo','bispo','torre','pistola','arco','escopeta','rifle','espada','escudo','recarga','cura','cura','raio','granada','teleporte','frenesi','rainha'];
+let G=null,SND=true,AC=null;
+function beep(f,d,tp){if(!SND)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=tp||'square';o.frequency.value=f;g.gain.value=.06;g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function vib(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
+// ---------- run ----------
+function newRun(){G={stage:1,gold:30,hero:{hp:30,mhp:30,atk:2,lvl:1,xp:0},deck:['peao','peao','peao','cavalo','bispo','pistola','espada','cura','raio','escudo'],emax:3,draw:5,kills:0,best:G&&G.best||0};startBattle()}
+function save(){try{const s=Object.assign({},G);delete s.units;delete s.hand;delete s.dp;delete s.disc;localStorage.setItem('xmrpg_run',JSON.stringify(s))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem('xmrpg_run'))}catch(e){return null}}
+function best(){try{return+localStorage.getItem('xmrpg_best')||0}catch(e){return 0}}
+const BOSS=s=>s%5===0;
+function mkUnit(t,side,x,y,sc){const b=ST[t],m=1+(side?sc*.12:0);const hp=Math.max(1,Math.round(b.hp*m));return{id:Math.random(),t,side,x,y,hp,mhp:hp,atk:b.atk+(side?Math.floor(sc/4):0),w:null,acted:false}}
+function startBattle(){
+ const st=G.stage;G.units=[];G.turn=1;G.over=0;G.sel=null;G.cs=null;G.step=0;G.busy=false;
+ const h=mkUnit('K',0,4,7,0);h.hp=G.hero.hp;h.mhp=G.hero.mhp;h.atk=G.hero.atk;h.hero=true;G.units.push(h);
+ let budget=3+st*2.6;const pool=[['P',1],['P',1],['N',2],['B',2],['R',3],['G',2],['Q',5]];
+ if(BOSS(st)){const k=mkUnit('K',1,4,0,st);k.hp=k.mhp=18+st*4;k.atk=3;k.boss=true;k.w={ic:'🔫',n:'Pistola',rng:3,dmg:2,ammo:99};G.units.push(k);budget*=.6}
+ const el=st%3===0;let guard=60;
+ while(budget>0&&guard--){const [t,c]=pick(pool);if(c>budget||(t==='Q'&&st<6))continue;const free=[];for(let y=0;y<=2;y++)for(let x=0;x<8;x++)if(!G.units.find(u=>u.x===x&&u.y===y))free.push([x,y]);if(!free.length)break;const [x,y]=pick(free);
+  const u=mkUnit(t==='G'?'P':t,1,x,y,st);if(t==='G')u.w={ic:'🔫',n:'Pistola',rng:4,dmg:2,ammo:99},u.gun=1;if(el&&!u.boss&&Math.random()<.4){u.mhp=u.hp=Math.round(u.hp*1.5)}G.units.push(u);budget-=c}
+ G.dp=shuffle(G.deck.slice());G.disc=[];G.hand=[];G.energy=G.emax;drawCards(G.draw);G.msg='Estágio '+st+(BOSS(st)?' — CHEFE! Derrote o Rei inimigo.':' — elimine todos os inimigos.');render()}
+function drawCards(n){while(n-->0){if(!G.dp.length){G.dp=shuffle(G.disc);G.disc=[]}if(!G.dp.length)break;if(G.hand.length<10)G.hand.push(G.dp.pop())}}
+// ---------- regras ----------
+const at=(x,y)=>G.units.find(q=>q.x===x&&q.y===y&&q.hp>0),inb=(x,y)=>x>=0&&y>=0&&x<8&&y<8,hero=()=>G.units.find(u=>u.hero);
+const D4=[[1,0],[-1,0],[0,1],[0,-1]],D8=D4.concat([[1,1],[1,-1],[-1,1],[-1,-1]]);
+function moves(u){const r=[];const add=(x,y)=>{if(!inb(x,y))return false;const o=at(x,y);if(!o){r.push({x,y,k:'m'});return true}if(o.side!==u.side)r.push({x,y,k:'c'});return false};
+ const slide=ds=>{for(const [dx,dy] of ds){let x=u.x+dx,y=u.y+dy;while(add(x,y)){x+=dx;y+=dy}}};
+ if(u.t==='N'){for(const [dx,dy] of [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]])add(u.x+dx,u.y+dy)}
+ else if(u.t==='B')slide(D8.slice(4));else if(u.t==='R')slide(D4);else if(u.t==='Q')slide(D8);else if(u.t==='K'){for(const [dx,dy] of D8)add(u.x+dx,u.y+dy)}
+ else if(u.t==='P'){const f=u.side===0?-1:1,y=u.y+f;if(inb(u.x,y)&&!at(u.x,y))r.push({x:u.x,y,k:'m'});for(const dx of[-1,1]){const o=inb(u.x+dx,y)&&at(u.x+dx,y);if(o&&o.side!==u.side)r.push({x:u.x+dx,y,k:'c'})}}
+ return r}
+function shots(u){const r=[];if(!u.w||u.w.ammo<=0)return r;for(const [dx,dy] of D8)for(let s=1;s<=u.w.rng;s++){const x=u.x+dx*s,y=u.y+dy*s;if(!inb(x,y))break;const o=at(x,y);if(o){if(o.side!==u.side)r.push({x,y,k:'s'});break}}return r}
+function pop(x,y,txt,col){const b=$('board'),r=b.getBoundingClientRect(),e=document.createElement('div');e.className='pop';e.textContent=txt;e.style.color=col||'#fff';e.style.left=(x+.3)*r.width/8+'px';e.style.top=(y+.1)*r.height/8+'px';b.appendChild(e);setTimeout(()=>e.remove(),800)}
+function hit(a,t,d){t.hp-=d;pop(t.x,t.y,'-'+d,'#ff6b6b');beep(t.hero?120:220,.12,'sawtooth');if(t.hero){vib(60);$('board').classList.add('shk');setTimeout(()=>$('board').classList.remove('shk'),260)}
+ if(t.hp<=0){t.hp=0;if(a&&a.side===0&&t.side===1){G.hero.xp+=ST[t.t].v*4;G.gold+=ST[t.t].v*3;G.kills++;gainCheck()}if(t.hero)G.over=-1;return true}return false}
+function gainCheck(){}
+function cleanup(){G.units=G.units.filter(u=>u.hp>0)}
+function checkEnd(){cleanup();const h=hero();if(!h||G.hero.hp<=0&&false){}
+ if(G.over===-1||!h){defeat();return true}
+ const foes=G.units.filter(u=>u.side===1);if(BOSS(G.stage)?!foes.find(u=>u.boss):!foes.length){victory();return true}return false}
+function doMove(u,m){const o=at(m.x,m.y);if(m.k==='c'){const k=hit(u,o,u.atk);u.acted=true;if(k){cleanup();u.x=m.x;u.y=m.y}}else{u.x=m.x;u.y=m.y;u.acted=true;beep(330,.05)}
+ if(u.t==='P'&&u.side===0&&u.y===0){u.t='Q';u.mhp=u.hp=ST.Q.hp;u.atk=ST.Q.atk;pop(u.x,u.y,'♛ PROMOVIDO!','#ffd54a')}
+ if(u.hero){G.hero.hp=u.hp}}
+function doShot(u,tg){const o=at(tg.x,tg.y);u.w.ammo--;u.acted=true;beep(500,.08,'sawtooth');hit(u,o,u.w.dmg);if(u.hero)G.hero.hp=u.hp}
+// ---------- cartas ----------
+function playable(i){return CARDS[G.hand[i]].c<=G.energy}
+function cardTargets(id){const c=CARDS[id],r=[];const all=[];for(let y=0;y<8;y++)for(let x=0;x<8;x++)all.push([x,y]);
+ if(c.t==='sum'){for(const [x,y] of all)if(y>=4&&!at(x,y))r.push([x,y])}
+ else if(['wpn','buff','heal','reload'].includes(c.t)){for(const u of G.units)if(u.side===0&&(c.t!=='reload'||u.w))r.push([u.x,u.y])}
+ else if(c.t==='bolt'){for(const u of G.units)if(u.side===1)r.push([u.x,u.y])}
+ else if(c.t==='aoe'){for(const [x,y] of all)r.push([x,y])}
+ else if(c.t==='tp'){if(G.step===0){for(const u of G.units)if(u.side===0)r.push([u.x,u.y])}else{for(const [x,y] of all)if(!at(x,y))r.push([x,y])}}
+ return r}
+function spend(i){const id=G.hand[i];G.energy-=CARDS[id].c;G.hand.splice(i,1);G.disc.push(id);G.cs=null;G.step=0;G.tpu=null}
+function cardClick(i){if(G.busy||G.over)return;const id=G.hand[i],c=CARDS[id];if(!playable(i)){G.msg='Energia insuficiente.';render();return}
+ if(G.cs===i){G.cs=null;G.step=0;G.msg='';render();return}
+ G.sel=null;if(c.t==='energy'){G.energy+=2;spend(i);beep(700,.1);G.msg='+2 energia!';render();return}
+ G.cs=i;G.step=0;G.msg=c.n+': '+c.d+'. Toque no alvo.';render()}
+function useCardOn(x,y){const i=G.cs,id=G.hand[i],c=CARDS[id];let u=at(x,y);
+ if(!cardTargets(id).find(p=>p[0]===x&&p[1]===y))return false;
+ if(c.t==='sum'){const n=mkUnit(c.u,0,x,y,0);n.acted=true;G.units.push(n);pop(x,y,'✨','#8cf')}
+ else if(c.t==='wpn'){u.w=Object.assign({},c.w);pop(x,y,c.w.ic)}
+ else if(c.t==='buff'){if(c.atk){u.atk+=c.atk;if(u.hero)G.hero.atk=u.atk;pop(x,y,'+'+c.atk+'⚔','#ffd54a')}else{u.hp+=c.hp;u.mhp+=c.hp;if(u.hero){G.hero.hp=u.hp;G.hero.mhp=u.mhp}pop(x,y,'+'+c.hp+'🛡','#8cf')}}
+ else if(c.t==='heal'){u.hp=Math.min(u.mhp,u.hp+c.v);if(u.hero)G.hero.hp=u.hp;pop(x,y,'+'+c.v,'#4cd964')}
+ else if(c.t==='reload'){u.w.ammo=Object.values(CARDS).find(k=>k.w&&k.w.n===u.w.n)?.w.ammo||u.w.ammo+3;pop(x,y,'📦')}
+ else if(c.t==='bolt'){hit({side:0},u,c.v);beep(900,.15,'sawtooth')}
+ else if(c.t==='aoe'){beep(100,.3,'sawtooth');for(const q of G.units.slice())if(q.side===1&&Math.abs(q.x-x)<=1&&Math.abs(q.y-y)<=1)hit({side:0},q,c.v);pop(x,y,'💥')}
+ else if(c.t==='tp'){if(G.step===0){G.tpu=u;G.step=1;G.msg='Escolha a casa de destino.';render();return true}u=G.tpu;u.x=x;u.y=y;pop(x,y,'🌀')}
+ spend(i);if(!checkEnd())G.msg=c.n+' usada.';render();return true}
+// ---------- toque ----------
+function tile(x,y){if(G.busy||G.over)return;
+ if(G.cs!=null){if(!useCardOn(x,y)){G.msg='Alvo inválido.';render()}return}
+ const u=at(x,y);
+ if(G.sel&&G.sel.side===0&&!G.sel.acted){const s=G.sel;const m=moves(s).find(p=>p.x===x&&p.y===y);if(m){doMove(s,m);G.sel=null;if(!checkEnd())G.msg='';render();return}
+  const sh=shots(s).find(p=>p.x===x&&p.y===y);if(sh){doShot(s,sh);G.sel=null;if(!checkEnd())G.msg='';render();return}}
+ if(u&&u.side===0){G.sel=G.sel===u?null:u;G.msg='';}else if(u){G.sel=u}else G.sel=null;render()}
+// ---------- inimigos ----------
+function endTurn(){if(G.busy||G.over)return;G.busy=true;G.sel=null;G.cs=null;G.disc.push(...G.hand);G.hand=[];render();
+ const foes=shuffle(G.units.filter(u=>u.side===1));let i=0;
+ const step=()=>{if(G.over)return;if(i>=foes.length){if(G.turn%2===0&&G.units.find(u=>u.boss)){const fr=[];for(let x=0;x<8;x++)if(!at(x,0))fr.push(x);if(fr.length){const n=mkUnit('P',1,pick(fr),0,G.stage);G.units.push(n);pop(n.x,0,'👹')}}
+   G.turn++;G.energy=G.emax;for(const u of G.units)u.acted=false;drawCards(G.draw);G.busy=false;G.msg='Seu turno '+G.turn;render();return}
+  const u=foes[i++];if(u.hp>0)aiAct(u);if(checkEnd())return;render();setTimeout(step,420)};
+ setTimeout(step,300)}
+function aiAct(u){const h=hero();let best=null,bs=-1e9;const dist=(x,y)=>Math.max(Math.abs(x-h.x),Math.abs(y-h.y));
+ for(const s of shots(u)){const o=at(s.x,s.y);let sc=40+(o.hero?50:0)+(u.w.dmg>=o.hp?60:0)+rnd(0,5);if(sc>bs){bs=sc;best={a:'s',p:s}}}
+ for(const m of moves(u)){let sc;if(m.k==='c'){const o=at(m.x,m.y);sc=50+(o.hero?(u.atk>=o.hp?1000:200):0)+(u.atk>=o.hp?60+ST[o.t].v*5:u.atk*3)+rnd(0,5)}else sc=-dist(m.x,m.y)*3+rnd(0,4)+(u.t==='P'?1:0);
+  if(u.gun&&m.k==='m'&&dist(m.x,m.y)<=2)sc-=6;if(sc>bs){bs=sc;best={a:'m',p:m}}}
+ if(!best)return;if(best.a==='s'){const o=at(best.p.x,best.p.y);const t=hit(u,o,u.w.dmg);u.flash=1;if(o.hero)G.hero.hp=o.hp;if(t)cleanup()}
+ else{const m=best.p;const o=at(m.x,m.y);if(m.k==='c'){const k=hit(u,o,u.atk);if(o.hero)G.hero.hp=o.hp;if(k){cleanup();u.x=m.x;u.y=m.y}}else{u.x=m.x;u.y=m.y}}}
+// ---------- fim ----------
+function modal(h){$('mbox').innerHTML=h;$('modal').style.display='flex'}
+function closeModal(){$('modal').style.display='none'}
+function defeat(){G.over=-1;try{localStorage.removeItem('xmrpg_run');if(G.stage>best())localStorage.setItem('xmrpg_best',G.stage)}catch(e){}render();
+ modal(`<div class="big">💀</div><h2>Derrota</h2><p>Você caiu no estágio <b>${G.stage}</b>.<br>Nível ${G.hero.lvl} · ${G.kills} inimigos derrotados.</p><div class="row"><button class="pri" onclick="closeModal();newRun()">Nova aventura</button><button onclick="title()">Menu</button></div>`)}
+function victory(){G.over=1;G.hero.hp=hero().hp;const g=10+G.stage*4;G.gold+=g;render();beep(880,.2);
+ if(G.stage>=10){try{localStorage.removeItem('xmrpg_run');localStorage.setItem('xmrpg_best',11)}catch(e){}modal(`<div class="big">👑</div><h2>VITÓRIA TOTAL!</h2><p>Você derrotou todos os Reis e conquistou o tabuleiro!<br>Nível ${G.hero.lvl} · ${G.kills} inimigos.</p><div class="row"><button class="pri" onclick="closeModal();newRun()">Jogar de novo</button></div>`);return}
+ perks(()=>rewardScreen(g))}
+function perks(next){let need=0;while(G.hero.xp>=G.hero.lvl*20+10){G.hero.xp-=G.hero.lvl*20+10;G.hero.lvl++;need++}
+ if(!need)return next();let n=need;const ask=()=>{if(n<=0)return next();n--;const P=[{t:'❤️ +8 vida máx.',f:()=>{G.hero.mhp+=8;G.hero.hp+=8}},{t:'⚔️ +1 ataque do herói',f:()=>G.hero.atk++},{t:'⚡ +1 energia por turno',f:()=>G.emax++},{t:'🃏 +1 carta por turno',f:()=>G.draw++},{t:'💚 Curar 15 de vida',f:()=>G.hero.hp=Math.min(G.hero.mhp,G.hero.hp+15)}];
+  const o=shuffle(P).slice(0,3);window._pf=o;modal(`<div class="big">⭐</div><h2>Subiu para o nível ${G.hero.lvl-n}!</h2><p>Escolha uma melhoria:</p><div class="row">${o.map((p,i)=>`<div class="opt" onclick="_pick(${i})">${p.t}</div>`).join('')}</div>`);window._pick=i=>{_pf[i].f();ask()}};ask()}
+function rewardScreen(g){const o=[];const pool=REWARD_POOL.filter(x=>x!=='rainha'||G.stage>=4);while(o.length<3){const c=pick(pool);if(!o.includes(c))o.push(c)}
+ modal(`<div class="big">🏆</div><h2>Estágio ${G.stage} vencido!</h2><p>+${g} ouro · Escolha uma carta nova:</p><div class="row">${o.map(c=>`<div class="opt" onclick="takeCard('${c}')"><div class="big" style="font-size:30px">${ICON(c)}</div><b>${CARDS[c].n}</b> (${CARDS[c].c}⚡)<br><small>${CARDS[c].d}</small></div>`).join('')}</div><button onclick="takeCard(null)">Pular (+15 ouro)</button>`)}
+function takeCard(c){if(c)G.deck.push(c);else G.gold+=15;G.stage++;save();camp()}
+function camp(){const h=G.hero;modal(`<div class="big">⛺</div><h2>Acampamento</h2><p>Estágio ${G.stage} a seguir · Vida ${h.hp}/${h.mhp} · 💰 ${G.gold} · Deck: ${G.deck.length} cartas</p>
+ <div class="row"><button onclick="shop()">🛒 Loja</button><button onclick="rest()">🛏 Descansar (+30% vida)</button></div><div class="row"><button class="pri" onclick="closeModal();startBattle()">⚔️ Próxima batalha</button></div>`)}
+let rested=-1;function rest(){if(rested===G.stage){return}rested=G.stage;G.hero.hp=Math.min(G.hero.mhp,G.hero.hp+Math.ceil(G.hero.mhp*.3));save();camp()}
+let SHOP=null;function shop(){if(!SHOP||SHOP.s!==G.stage){SHOP={s:G.stage,items:shuffle(REWARD_POOL.slice()).filter((x,i,a)=>a.indexOf(x)===i).slice(0,3).map(c=>({c,p:25+CARDS[c].c*12,sold:0}))}}
+ modal(`<h2>🛒 Loja</h2><p>💰 ${G.gold}</p><div class="row">${SHOP.items.map((it,i)=>`<div class="opt" style="${it.sold?'opacity:.3':''}" onclick="buy(${i})"><div style="font-size:28px">${ICON(it.c)}</div><b>${CARDS[it.c].n}</b><br><small>${CARDS[it.c].d}</small><br>💰 ${it.p}</div>`).join('')}</div>
+ <div class="row"><button onclick="heal()">💚 +10 vida (25)</button><button onclick="remPick()">🗑 Remover carta (30)</button></div><button onclick="camp()">Voltar</button>`)}
+function buy(i){const it=SHOP.items[i];if(it.sold||G.gold<it.p)return;G.gold-=it.p;it.sold=1;G.deck.push(it.c);save();shop()}
+function heal(){if(G.gold<25)return;G.gold-=25;G.hero.hp=Math.min(G.hero.mhp,G.hero.hp+10);save();shop()}
+function remPick(){if(G.gold<30||G.deck.length<=6)return;modal(`<h2>Remover qual carta?</h2><div class="row">${G.deck.map((c,i)=>`<div class="opt" style="width:22%;min-width:70px" onclick="rem(${i})">${ICON(c)}<br><small>${CARDS[c].n}</small></div>`).join('')}</div><button onclick="shop()">Cancelar</button>`)}
+function rem(i){G.gold-=30;G.deck.splice(i,1);save();shop()}
+// ---------- render ----------
+function render(){if(!G)return;const h=hero()||{hp:0,mhp:G.hero.mhp};const nx=G.hero.lvl*20+10;
+ $('top').innerHTML=`<span class="pill">🏰 ${G.stage}/10</span><span class="pill">T${G.turn}</span><span class="pill">⚡ ${G.energy}/${G.emax}</span><span class="pill">💰 ${G.gold}</span>
+ <div class="bar"><i style="width:${Math.max(0,h.hp/h.mhp*100)}%"></i><span>❤ ${h.hp}/${h.mhp} · Nv ${G.hero.lvl}</span></div><div class="bar xp"><i style="width:${G.hero.xp/nx*100}%"></i><span>XP ${G.hero.xp}/${nx}</span></div>`;
+ const mv={},cp={},sh={};let tg={};
+ if(G.cs!=null){for(const [x,y] of cardTargets(G.hand[G.cs]))tg[x+','+y]=1}
+ else if(G.sel&&G.sel.side===0&&!G.sel.acted&&!G.busy){for(const m of moves(G.sel))(m.k==='c'?cp:mv)[m.x+','+m.y]=1;for(const s of shots(G.sel))sh[s.x+','+s.y]=1}
+ let b='';for(let y=0;y<8;y++)for(let x=0;x<8;x++){const u=at(x,y),k=x+','+y;const cl=['t',(x+y)%2?'d':'l'];if(G.sel&&G.sel.x===x&&G.sel.y===y)cl.push('sel');if(mv[k])cl.push('mv');if(cp[k])cl.push('cp');if(sh[k])cl.push('sh');if(tg[k])cl.push('hl');
+  let inner='';if(u){inner=`<div class="u ${u.hero?'h':u.side?'e':'a'} ${u.side===0&&u.acted&&!u.hero?'done':''}">${GL[u.t]}\uFE0E${u.w?`<span class="w">${u.w.ic}</span>`:''}<div class="hp"><i style="width:${u.hp/u.mhp*100}%"></i></div></div>`}
+  b+=`<div class="${cl.join(' ')}" onclick="tile(${x},${y})">${inner}</div>`}
+ $('board').innerHTML=b;
+ let info=G.msg||'';const s=G.sel;if(s&&!G.cs)info=`<b>${s.side?'Inimigo ':''}${NM[s.t]}${s.hero?' (Herói)':''}</b> ❤${s.hp}/${s.mhp} ⚔${s.atk}${s.w?` · ${s.w.ic} ${s.w.n}: dano ${s.w.dmg}, alcance ${s.w.rng}, munição ${s.w.ammo>50?'∞':s.w.ammo}`:''}${s.acted?' · já agiu':''}${!s.side&&!s.acted?'<br>Toque numa casa verde para mover, vermelha para atacar, laranja para atirar.':''}`;
+ $('info').innerHTML=info||'Toque numa peça sua ou jogue uma carta.';
+ $('hand').innerHTML=G.hand.map((id,i)=>{const c=CARDS[id];return`<div class="card ${c.k} ${playable(i)?'':'no'} ${G.cs===i?'sel':''}" onclick="cardClick(${i})"><div class="c">${c.c}</div><div class="ic">${ICON(id)}</div><b>${c.n}</b><small>${c.d}</small></div>`}).join('')||'<div style="margin:auto;color:#887">Sem cartas</div>';
+ $('bend').disabled=G.busy||!!G.over}
+function title(){closeModal();const r=load();modal(`<div class="big">♚ ⚔️ 🃏</div><h2>Xeque-Mate RPG</h2><p>Xadrez + cartas + armas.<br>Invoque peças, equipe armas e derrote os Reis inimigos.</p><p>Melhor: estágio ${Math.min(10,best())||'-'}</p>
+ <div class="row">${r?'<button class="pri" onclick="cont()">▶ Continuar</button>':''}<button ${r?'':'class="pri"'} onclick="closeModal();newRun()">Nova aventura</button></div><button onclick="help()">Como jogar</button> <button onclick="SND=!SND;title()">${SND?'🔊':'🔇'}</button>`)}
+function cont(){G=load();G.best=0;closeModal();camp()}
+function help(){modal(`<h2>Como jogar</h2><div style="text-align:left;font-size:13px;line-height:1.4"><p>• Seu <b>Herói (♚ dourado)</b> não pode morrer. Elimine todos os inimigos para vencer (nos estágios 5 e 10, derrote o Rei).</p>
+ <p>• Cada turno você tem <b>⚡ energia</b>. Jogue <b>cartas</b>: invoque peças (nas 4 linhas de baixo), equipe armas 🔫🏹💥🎯, use magias 💚⚡💣🌀.</p>
+ <p>• Toque numa peça sua: <b>pontos verdes</b> = mover como no xadrez, <b>vermelho</b> = capturar (causa dano igual ao ataque), <b>laranja</b> = atirar com a arma (linha reta ou diagonal).</p>
+ <p>• Cada peça age <b>uma vez por turno</b>; peças recém-invocadas só agem no turno seguinte. Peão que chega ao topo vira Rainha.</p>
+ <p>• Vença para ganhar XP, ouro e cartas. Suba de nível, compre na loja e descanse no acampamento. São 10 estágios.</p></div><button class="pri" onclick="title()">Entendi</button>`)}
+$('bend').onclick=endTurn;$('bmenu').onclick=title;
+window.onBack=()=>{if($('modal').style.display==='flex'){return}title()};
+title();
+</script></body></html>
